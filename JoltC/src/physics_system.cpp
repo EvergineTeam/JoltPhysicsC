@@ -786,7 +786,6 @@ static JoltC_PhysicsSettings fromJphPhysicsSettings(const PhysicsSettings& s) {
     r.minVelocityForRestitution            = s.mMinVelocityForRestitution;
     r.timeBeforeSleep                      = s.mTimeBeforeSleep;
     r.pointVelocitySleepThreshold          = s.mPointVelocitySleepThreshold;
-    r.deterministicSimulation              = s.mDeterministicSimulation ? JOLTC_TRUE : JOLTC_FALSE;
     r.constraintWarmStart                  = s.mConstraintWarmStart     ? JOLTC_TRUE : JOLTC_FALSE;
     r.useBodyPairContactCache              = s.mUseBodyPairContactCache ? JOLTC_TRUE : JOLTC_FALSE;
     r.useManifoldReduction                 = s.mUseManifoldReduction    ? JOLTC_TRUE : JOLTC_FALSE;
@@ -817,7 +816,6 @@ static PhysicsSettings toJphPhysicsSettings(const JoltC_PhysicsSettings& s) {
     r.mMinVelocityForRestitution            = s.minVelocityForRestitution;
     r.mTimeBeforeSleep                      = s.timeBeforeSleep;
     r.mPointVelocitySleepThreshold          = s.pointVelocitySleepThreshold;
-    r.mDeterministicSimulation              = s.deterministicSimulation != 0;
     r.mConstraintWarmStart                  = s.constraintWarmStart != 0;
     r.mUseBodyPairContactCache              = s.useBodyPairContactCache != 0;
     r.mUseManifoldReduction                 = s.useManifoldReduction != 0;
@@ -1080,13 +1078,23 @@ JOLTC_API void JoltC_EstimateCollisionResponse(
     if (!body1 || !body2 || !manifold || !outResult) return;
     JOLTC_TRY_BEGIN
     CollisionEstimationResult result;
+
+    /* Jolt 5.7 replaced the combined friction and restitution parameters with a whole
+     * ContactSettings, so that surface velocities and the inverse mass/inertia scales are
+     * taken into account. The two floats this entry point already takes are mapped onto it
+     * and the rest left at the values 5.6 used implicitly -- unit scales, no surface
+     * velocity, not a sensor -- so the estimate is unchanged for existing callers. */
+    ContactSettings settings;
+    settings.mCombinedFriction = combinedFriction;
+    settings.mCombinedRestitution = combinedRestitution;
+    settings.mIsSensor = false;
+
     EstimateCollisionResponse(
         *reinterpret_cast<const Body*>(body1),
         *reinterpret_cast<const Body*>(body2),
         *reinterpret_cast<const ContactManifold*>(manifold),
         result,
-        combinedFriction,
-        combinedRestitution,
+        settings,
         minVelocityForRestitution,
         numIterations);
 
