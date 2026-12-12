@@ -2,23 +2,23 @@
   "schemaVersion": 1,
   "package": "EvergineTeam/Evergine.Bindings",
   "source": "EvergineTeam/Evergine.Bindings@v1",
-  "resolvedCommit": "77234ab795a04dc8cb10f2da9ea6435fc6ee233b",
+  "resolvedCommit": "8702ba4c7ea5725718355c521ef107646a662edc",
   "installer": "gh-aw v1.4.8",
   "files": [
     {
       "source": "workflows/binding-updater.md",
       "destination": ".github/workflows/binding-updater.md",
-      "sha256": "5f5d75e7d9ec618f5c50ad2bcd128b7df4e9869d65da0e3b168fa9bc27185154"
+      "sha256": "dba5ef8e7fa057ef397a88af4a3e74a1655a952045cab544f60383813592c103"
     },
     {
       "source": "workflows/ci-doctor.md",
       "destination": ".github/workflows/ci-doctor.md",
-      "sha256": "eb36c5e4dc234dd355678ddcad13edbb3f3045a1bdeed7cac1c15f03a7e13b18"
+      "sha256": "e3b30d0e4034bcff6c63127b53cd9d4e1c3e91abf74826dfdcb9e0c16caa96ce"
     },
     {
       "source": "workflows/cpp-wrapper-porter.md",
       "destination": ".github/workflows/cpp-wrapper-porter.md",
-      "sha256": "25f43fe95e769c3864a0d8e5504581712a223da30ff55323bb601dc88a4172f6"
+      "sha256": "b0c5857434c066bc812d79202458614518ea2b6fc753be96416e73fabb90ba05"
     }
   ]
 }
