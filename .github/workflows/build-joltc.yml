@@ -127,11 +127,13 @@ jobs:
         run: |
           sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 
+      # The version dotnet/emsdk pins for .NET 11. A native archive has to be linkable by the
+      # runtime that will consume it.
       - name: Setup Emscripten SDK
         if: matrix.platform == 'browser-wasm'
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: 3.1.56
+          version: 6.0.2
 
       # ── Configure ─────────────────────────────────────────────────────
       - name: Configure (Linux x64)
@@ -306,12 +308,12 @@ jobs:
         if: matrix.platform == 'browser-wasm'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.x'
 
       - name: Install the wasm workload
         if: matrix.platform == 'browser-wasm'
         run: |
-          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          dotnet new globaljson --sdk-version 11.0.100 --roll-forward latestFeature
           dotnet workload install wasm-tools
 
       - name: Publish a .NET wasm application against the archive
@@ -319,19 +321,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dotnetcheck
+          mkdir -p dotnetcheck/wwwroot
 
           # Named after the DllImport, not after what CMake produced. The module name comes from
           # the file name, which is why JoltPhysics.NET renames it when it packs.
           cp staging/runtimes/browser-wasm/native/libJoltC.a dotnetcheck/JoltC.a
 
           cat > dotnetcheck/Check.csproj <<'PROJ'
-          <Project Sdk="Microsoft.NET.Sdk">
+          <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
             <PropertyGroup>
-              <TargetFramework>net10.0</TargetFramework>
-              <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+              <TargetFramework>net11.0</TargetFramework>
               <OutputType>Exe</OutputType>
-              <WasmMainJSPath>main.mjs</WasmMainJSPath>
+              <WasmFingerprintAssets>false</WasmFingerprintAssets>
               <WasmBuildNative>true</WasmBuildNative>
               <InvariantGlobalization>true</InvariantGlobalization>
             </PropertyGroup>
@@ -341,7 +342,7 @@ jobs:
           </Project>
           PROJ
 
-          cat > dotnetcheck/main.mjs <<'MJS'
+          cat > dotnetcheck/wwwroot/main.mjs <<'MJS'
           import { dotnet } from './_framework/dotnet.js'
           const { runMain } = await dotnet.create();
           process.exit(await runMain());
@@ -396,7 +397,7 @@ jobs:
           CS
 
           dotnet publish dotnetcheck/Check.csproj -c Release
-          node dotnetcheck/bin/Release/net10.0/browser-wasm/AppBundle/main.mjs
+          node dotnetcheck/bin/Release/net11.0/publish/wwwroot/main.mjs
           echo "a .NET wasm application linked this archive and ran it"
 
       - name: Upload library

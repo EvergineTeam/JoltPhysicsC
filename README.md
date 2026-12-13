@@ -84,7 +84,7 @@ cmake -S JoltC -B JoltC/build \
 cmake --build JoltC/build
 ```
 
-**WebAssembly** (requires the Emscripten SDK)
+**WebAssembly** (requires Emscripten 6.0.2, the version .NET 11 links with)
 ```bash
 cmake -S JoltC -B JoltC/build \
   -DCMAKE_BUILD_TYPE=Release \
