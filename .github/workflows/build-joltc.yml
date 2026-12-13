@@ -127,11 +127,13 @@ jobs:
         run: |
           sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 
+      # The version dotnet/emsdk pins for .NET 11. A native archive has to be linkable by the
+      # runtime that will consume it.
       - name: Setup Emscripten SDK
         if: matrix.platform == 'browser-wasm'
         uses: mymindstorm/setup-emsdk@v14
         with:
-          version: 3.1.56
+          version: 6.0.2
 
       # ── Configure ─────────────────────────────────────────────────────
       - name: Configure (Linux x64)
@@ -306,12 +308,12 @@ jobs:
         if: matrix.platform == 'browser-wasm'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.x'
 
       - name: Install the wasm workload
         if: matrix.platform == 'browser-wasm'
         run: |
-          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          dotnet new globaljson --sdk-version 11.0.100 --roll-forward latestFeature
           dotnet workload install wasm-tools
 
       - name: Publish a .NET wasm application against the archive
@@ -328,7 +330,7 @@ jobs:
           cat > dotnetcheck/Check.csproj <<'PROJ'
           <Project Sdk="Microsoft.NET.Sdk">
             <PropertyGroup>
-              <TargetFramework>net10.0</TargetFramework>
+              <TargetFramework>net11.0</TargetFramework>
               <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
               <OutputType>Exe</OutputType>
               <WasmMainJSPath>main.mjs</WasmMainJSPath>
@@ -396,7 +398,7 @@ jobs:
           CS
 
           dotnet publish dotnetcheck/Check.csproj -c Release
-          node dotnetcheck/bin/Release/net10.0/browser-wasm/AppBundle/main.mjs
+          node dotnetcheck/bin/Release/net11.0/browser-wasm/AppBundle/main.mjs
           echo "a .NET wasm application linked this archive and ran it"
 
       - name: Upload library
